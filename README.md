@@ -78,7 +78,7 @@ On the drum track the top two rows are 16 pads. The complete map is in the
 
 ## Installing
 
-Download the APK from [Releases](https://github.com/suzvuk/sloop-fm1/releases/latest) and either open it on the phone, or
+Download the APK from [Releases](https://github.com/suzvuk/sloop-x10-mini-pro/releases/latest) and either open it on the phone, or
 install it over USB with `adb install`. "Unknown sources" has to be enabled in the phone's application settings.
 
 ### Root (highly recommended)

@@ -79,8 +79,17 @@ On the drum track the top two rows are 16 pads. The complete map is in the
 ## Installing
 
 Download the APK from [Releases](https://github.com/suzvuk/sloop-fm1/releases/latest) and either open it on the phone, or
-install it over USB with `adb install`. "Unknown sources" has to be enabled in the phone's application settings. On a rooted
-phone the app asks for root access on the first start; it needs that for the low-latency audio path.
+install it over USB with `adb install`. "Unknown sources" has to be enabled in the phone's application settings.
+
+### Root (highly recommended)
+
+The app works without root, but rooting the phone is highly recommended. It greatly improves responsiveness: the delay between a
+key and its sound drops from about 180 ms to about 15 to 20 ms, which is what makes live playing possible.
+
+The phone used for this port (U20i, Android 1.6, build 1.1.A.0.8) was rooted with **Universal Androot 1.6.2 beta 5**. On the first
+start the app asks for root access; allow it, and it switches to the low-latency audio path by itself.
+
+Rooting is done at your own risk. Afterwards, grant root access only to apps you trust.
 
 ## Building
 
@@ -97,7 +106,7 @@ The required tools are listed [here](ports/xperia-x10-mini-pro/README.md#buildin
 ## Limitations
 
 - Tested on one phone, a U20i with Android 1.6.
-- Low latency requires root.
+- Low latency requires [root](#root-highly-recommended).
 - USB audio, MIDI and the web editor are not included.
 - Headphones have not been tested with the direct audio path.
 

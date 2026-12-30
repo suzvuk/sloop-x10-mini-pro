@@ -1,6 +1,6 @@
 <p align="center"><img src="ports/xperia-x10-mini-pro/images/playing.gif" alt="SLOOP running on an Xperia X10 mini pro (illustration with screens from the app)" width="640"></p>
 
-# SLOOP port for Xperia X10 Pro Mini
+# SLOOP port for Xperia X10 Mini Pro
 
 [SLOOP](https://github.com/isod89/sloop-fm1) is a groovebox firmware for the M-VAVE FM-1, a small synthesizer with 27 keys. This
 fork runs it on the Sony Ericsson Xperia X10 mini pro, an Android phone from 2010 with a slide-out QWERTY keyboard.

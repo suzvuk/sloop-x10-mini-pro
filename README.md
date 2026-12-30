@@ -1,3 +1,7 @@
+> **This fork** adds a port: SLOOP on a phone, the Sony Ericsson Xperia X10 mini pro with its slide-out keyboard. See
+> [ports/xperia-x10-mini-pro](ports/xperia-x10-mini-pro/README.md). The FM-1 firmware itself is unchanged: get it, and its news,
+> from [isod89/sloop-fm1](https://github.com/isod89/sloop-fm1).
+
 <p align="center"><img src="assets/logo/sloop-logo.png" alt="SLOOP" width="420"></p>
 
 <p align="center"><b>A live groovebox firmware for the M-VAVE FM-1 — for any style.</b><br>

@@ -1,103 +1,106 @@
-<p align="center"><img src="ports/xperia-x10-mini-pro/images/playing.gif" alt="SLOOP being played on an Xperia X10 mini pro" width="640"></p>
-<p align="center"><sub>The phone is a drawing. The screens are the real thing.</sub></p>
+<p align="center"><img src="ports/xperia-x10-mini-pro/images/playing.gif" alt="SLOOP running on an Xperia X10 mini pro (illustration with screens from the app)" width="640"></p>
 
-# A groovebox on a phone from 2010
+# SLOOP port for Xperia X10 Pro Mini
 
-The M-VAVE FM-1 is a pocket synth with 27 little keys. The Sony Ericsson Xperia X10 mini pro is a tiny Android phone with a
-keyboard that slides out. This is the synth's firmware, running on the phone.
+[SLOOP](https://github.com/isod89/sloop-fm1) is a groovebox firmware for the M-VAVE FM-1, a small synthesizer with 27 keys. This
+fork runs it on the Sony Ericsson Xperia X10 mini pro, an Android phone from 2010 with a slide-out QWERTY keyboard.
 
-It's not a remake. It's the actual [SLOOP](https://github.com/isod89/sloop-fm1) firmware by isod89: three synth tracks and a
-drum machine, twelve synth engines, a step sequencer, live effects. You just play it with your thumbs on a QWERTY keyboard.
+The firmware's own source is compiled for the phone, with a new hardware layer underneath. The sound engine, sequencer, effects
+and screens are SLOOP's: three synth tracks and a drum track, twelve synthesis engines, a step sequencer and live effects.
 
-**This is a fork.** If you own an FM-1, you want [the original](https://github.com/isod89/sloop-fm1).
+For the FM-1 itself, use the original repository: [isod89/sloop-fm1](https://github.com/isod89/sloop-fm1).
 
 <table>
 <tr>
-<td><img src="ports/xperia-x10-mini-pro/images/piano.png" alt="The letters as piano keys"></td>
-<td><img src="ports/xperia-x10-mini-pro/images/steps.png" alt="The step sequencer"></td>
+<td><img src="ports/xperia-x10-mini-pro/images/piano.png" alt="Keyboard layout: letters as piano keys"></td>
+<td><img src="ports/xperia-x10-mini-pro/images/steps.png" alt="Step sequencer"></td>
 </tr>
 <tr>
-<td align="center">The letters are a piano</td>
-<td align="center">Four kicks, four key presses</td>
+<td align="center">Keyboard layout</td>
+<td align="center">Step sequencer</td>
 </tr>
 <tr>
-<td><img src="ports/xperia-x10-mini-pro/images/effects.png" alt="Live effects"></td>
-<td><img src="ports/xperia-x10-mini-pro/images/envelope.png" alt="An envelope page"></td>
+<td><img src="ports/xperia-x10-mini-pro/images/effects.png" alt="Punch-in effects"></td>
+<td><img src="ports/xperia-x10-mini-pro/images/envelope.png" alt="Envelope page"></td>
 </tr>
 <tr>
-<td align="center">Hold a key, wreck the mix</td>
-<td align="center">And all the knobs, if you like knobs</td>
+<td align="center">Punch-in effects</td>
+<td align="center">Envelope page</td>
 </tr>
 </table>
 
-## Why?
+## Motivation
 
-Because it nearly fits by accident.
+The two devices are a close match. The FM-1 has a 240 x 240 screen, 27 keys, 14 buttons and 7 encoders. The phone has a
+320 x 240 screen and a physical keyboard, so the FM-1's screen fits at its native resolution, with an 80 pixel strip left for
+touch controls. The goal was an instrument that can be played live, which made latency the main problem to solve.
 
-The FM-1's screen is 240 x 240. The phone's is 320 x 240. So the synth's screen goes on pixel for pixel, and the strip left
-over is just wide enough for the knobs it's missing.
+## How it works
 
-The FM-1 has 27 keys and 14 buttons. The phone has a real keyboard, with real clicks.
+**Hardware layer.** SLOOP keeps all register access in `firmware/hal`. The port replaces those headers: the LCD commands are
+decoded into a frame buffer, the flash chip becomes a file, and the audio interrupt becomes a real-time thread. The rest of the
+firmware is unchanged, except for the timing of live recording, which is patched at build time.
 
-And the phone's 600 MHz chip, which was slow even in 2010, turns out to be plenty. Eight notes and a drum beat take about a
-quarter of it.
+**Audio.** Android 1.6 adds 220 to 270 ms between a key and its sound. A looping static `AudioTrack`, written just ahead of the
+mixer, brings that down to about 180 ms. On a rooted phone the app writes to the Qualcomm PCM driver directly, with two buffers
+of 192 samples (the FM-1 uses 256). The resulting latency is about 15 to 20 ms.
 
-## It took a few tries
+**Root access.** The app does not run as root. A small helper opens the audio driver and the keyboard device and passes the open
+files to the app.
 
-**It was late.** Press a key, wait a quarter of a second, hear a note. That's Android 1.6 for you, and nobody can play like
-that. Some tricks got it down to 180 ms, which still felt like playing over a bad phone line. What fixed it was going around
-Android completely and feeding the sound chip directly. Now it's roughly 15 to 20 ms, with smaller buffers than the FM-1 itself
-uses. The catch: the phone has to be rooted.
+**Keyboard.** The phone's key matrix can report a fourth key when three are held. The port knows the matrix wiring and filters
+out those phantom keys. In simulation, 97 % of all triads register correctly, including every major and minor chord.
 
-**The keyboard makes things up.** It was built for texting, not for chords. Hold the wrong three keys and it reports a fourth
-one you never touched. Going by the wiring, a plain C major could have pressed Menu for you. So there's a filter that works
-out which key is the liar. Every major and minor chord on the keyboard gets through.
+**Controls.** The letters only play notes. All functions are on the blue key, which shows a map of them while it is held. The
+four main knobs are dragged on the screen; sound, track and page change one step per flick.
 
-**The first layout was terrible.** The function buttons sat in between the notes, so every other melody opened a menu. Now the
-letters play notes and do nothing else. Everything else waits behind the blue key: hold it, and the screen shows you what's
-where.
+## Results
 
-**Two notes were just missing.** This phone calls its arrow keys "up" and "down". The code expected "left" and "right". B3 and
-D4 didn't make a sound for a whole evening.
+| | |
+| --- | --- |
+| Sound | SLOOP's 167 reference renders are bit-identical on the phone |
+| Latency | about 15 to 20 ms with root, about 180 ms without (estimated from buffer sizes and mixer timing) |
+| CPU load | 20 to 30 % for eight notes and drums with most engines, 42 % for the heaviest |
 
-**But does it sound right?** SLOOP comes with 167 test sounds and a checksum for each. All 167 match on the phone, down to the
-last bit.
-
-## Playing it
+## Controls
 
 ```
    W  E     T  Y  U     O  P        black keys
- A  S  D  F  G  H  J  K  L          white keys, C to D
- Z  X  C  V  B  N  M                more white keys, below and above
+ A  S  D  F  G  H  J  K  L          white keys, C4 to D5
+ Z  X  C  V  B  N  M                white keys, F3 to B3 and E5 to G5
 
- Enter   play / stop      Camera   record      Volume   octave
- Blue    everything else
+ Enter    play / stop
+ Camera   record
+ Volume   octave
+ Blue     functions, while held
 ```
 
-On the drum track the top two rows turn into 16 pads. The full map is in
-[the port's own README](ports/xperia-x10-mini-pro/README.md), and how to actually make music with it is in SLOOP's excellent
-[GUIDE.md](GUIDE.md).
+On the drum track the top two rows are 16 pads. The complete map is in the
+[port's README](ports/xperia-x10-mini-pro/README.md). SLOOP itself is documented in [GUIDE.md](GUIDE.md).
 
-## Got one of these phones?
+## Building
 
-There's no ready-made app to download yet, so you'll have to build it (on a Mac, with a pile of tools from 2015):
+There is no prebuilt APK yet. On macOS:
 
 ```
 cd ports/xperia-x10-mini-pro
-./build.sh
-./phone.sh
+./build.sh      # build/sloop-x10.apk
+./phone.sh      # installs it over USB
 ```
 
-[What you need is listed here](ports/xperia-x10-mini-pro/README.md#building). It runs on Android 1.6 and up. Without root it
-works too, just with the lag.
+The required tools are listed [here](ports/xperia-x10-mini-pro/README.md#building). The app runs on Android 1.6 and later.
 
-It has been played on exactly one phone. MIDI, USB audio and the web editor didn't make the trip. Headphones on the fast sound
-path are untested, so turn the volume down first.
+## Limitations
 
-## Thanks
+- Tested on one phone, a U20i with Android 1.6.
+- Low latency requires root.
+- USB audio, MIDI and the web editor are not included.
+- Headphones have not been tested with the direct audio path.
 
-To isod89 for [SLOOP](https://github.com/isod89/sloop-fm1), and to Leo Kuroshita / Hügelton Instruments for
-[Felucca](https://github.com/hugelton/Felucca), which SLOOP grew out of. All the music in here is their work. SLOOP's own README
-is still around, in full, as [README-SLOOP.md](README-SLOOP.md), with everyone else who deserves credit.
+## Credits
 
-GPL-3.0, like the original.
+[SLOOP](https://github.com/isod89/sloop-fm1) by isod89, based on [Felucca](https://github.com/hugelton/Felucca) by Leo
+Kuroshita / Hügelton Instruments. SLOOP's original README, with its full credits, is kept as
+[README-SLOOP.md](README-SLOOP.md).
+
+Licensed under GPL-3.0, like the original.

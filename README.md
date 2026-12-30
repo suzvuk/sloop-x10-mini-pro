@@ -76,9 +76,15 @@ four main knobs are dragged on the screen; sound, track and page change one step
 On the drum track the top two rows are 16 pads. The complete map is in the
 [port's README](ports/xperia-x10-mini-pro/README.md). SLOOP itself is documented in [GUIDE.md](GUIDE.md).
 
+## Installing
+
+Download the APK from [Releases](https://github.com/suzvuk/sloop-fm1/releases/latest) and either open it on the phone, or
+install it over USB with `adb install`. "Unknown sources" has to be enabled in the phone's application settings. On a rooted
+phone the app asks for root access on the first start; it needs that for the low-latency audio path.
+
 ## Building
 
-There is no prebuilt APK yet. On macOS:
+On macOS:
 
 ```
 cd ports/xperia-x10-mini-pro
@@ -86,7 +92,7 @@ cd ports/xperia-x10-mini-pro
 ./phone.sh      # installs it over USB
 ```
 
-The required tools are listed [here](ports/xperia-x10-mini-pro/README.md#building). The app runs on Android 1.6 and later.
+The required tools are listed [here](ports/xperia-x10-mini-pro/README.md#building). The app needs Android 1.6 or later.
 
 ## Limitations
 

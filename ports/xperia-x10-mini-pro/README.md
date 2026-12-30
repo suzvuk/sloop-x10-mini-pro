@@ -84,5 +84,5 @@ Written for macOS. The tools, unpacked into `toolchain/` (or where `X10_TOOLCHAI
 ## Credits
 
 [SLOOP](https://github.com/isod89/sloop-fm1) by isod89, based on [Felucca](https://github.com/hugelton/Felucca) by Leo
-Kuroshita / Hügelton Instruments; see the repository's README and LICENSING.md for all it builds on. The keyboard's matrix and
+Kuroshita / Hügelton Instruments; see README-SLOOP.md and LICENSING.md at the top of the repository for all it builds on. The keyboard's matrix and
 the audio driver's ways are from Sony Ericsson's published kernel source. GPL-3.0-only, as SLOOP.

@@ -56,7 +56,7 @@ four main knobs are dragged on the screen; sound, track and page change one step
 
 ## Results
 
-| | |
+| Test | Result |
 | --- | --- |
 | Sound | SLOOP's 167 reference renders are bit-identical on the phone |
 | Latency | about 15 to 20 ms with root, about 180 ms without (estimated from buffer sizes and mixer timing) |

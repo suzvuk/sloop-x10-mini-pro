@@ -102,3 +102,6 @@ Kuroshita / Hügelton Instruments. SLOOP's original README, with its full credit
 [README-SLOOP.md](README-SLOOP.md).
 
 Licensed under GPL-3.0, like the original.
+
+Xperia is a trademark of Sony Group Corporation. All other names belong to their respective owners. This is an independent
+project, not affiliated with or endorsed by Sony, Ericsson or M-VAVE.

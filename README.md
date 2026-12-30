@@ -89,7 +89,7 @@ key and its sound drops from about 180 ms to about 15 to 20 ms, which is what ma
 The phone used for this port (U20i, Android 1.6, build 1.1.A.0.8) was rooted with **Universal Androot 1.6.2 beta 5**. On the first
 start the app asks for root access; allow it, and it switches to the low-latency audio path by itself.
 
-Rooting is done at your own risk. Afterwards, grant root access only to apps you trust.
+Rooting is done at your own risk.
 
 ## Building
 

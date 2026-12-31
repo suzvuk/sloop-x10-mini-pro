@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.sloop.x10"
-    android:versionCode="6" android:versionName="2.8.5-x10.6">
+    android:versionCode="7" android:versionName="2.8.5-x10.7">
     <uses-sdk android:minSdkVersion="4" android:targetSdkVersion="4" />
     <supports-screens android:smallScreens="true" android:normalScreens="true" android:largeScreens="true" android:anyDensity="true" />
     <application android:label="@string/app" android:icon="@drawable/icon">

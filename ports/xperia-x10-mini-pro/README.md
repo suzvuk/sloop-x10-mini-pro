@@ -70,7 +70,12 @@ driven by a script (`host/host.c`), with its tests `build/ghost_test` (the keybo
 `./build.sh armtest` SLOOP's sound tests for a shell on the phone; `EMU=1 ./build.sh` a build for the Android 2.1 emulator
 (`./emu.sh start`).
 
-Written for macOS. The tools, unpacked into `toolchain/` (or where `X10_TOOLCHAIN` points):
+The build is repeatable: the same sources give the same app, and `./compare_apk.py A.apk B.apk` shows it, file by file, the
+signature aside. `.github/workflows/xperia-x10-mini-pro.yml` does both on GitHub. A Mac and a Linux PC give the same app too; for
+that the old GCC gets a Mac's `qsort` on Linux (`gcc_sort.c`).
+
+The tools, unpacked into `toolchain/` (or where `X10_TOOLCHAIN` points; on Linux: `-linux-x86_64` and `-linux` instead of
+`-darwin-x86_64` and `-macosx`):
 
 | Where | What |
 | --- | --- |

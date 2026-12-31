@@ -101,7 +101,13 @@ cd ports/xperia-x10-mini-pro
 ./phone.sh      # installs it over USB
 ```
 
-The required tools are listed [here](ports/xperia-x10-mini-pro/README.md#building). The app needs Android 1.6 or later.
+The required tools are listed [here](ports/xperia-x10-mini-pro/README.md#building).
+
+[![Build](https://github.com/suzvuk/sloop-x10-mini-pro/actions/workflows/xperia-x10-mini-pro.yml/badge.svg)](https://github.com/suzvuk/sloop-x10-mini-pro/actions/workflows/xperia-x10-mini-pro.yml)
+GitHub Actions builds the app from this source on every change and compares it with the released APK, file by file. The signature
+is left out of the comparison, as only the release has the release key.
+
+The app needs Android 1.6 or later.
 
 ## Limitations
 

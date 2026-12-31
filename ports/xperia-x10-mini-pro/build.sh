@@ -26,17 +26,22 @@ if [ "$1" = host ]; then
     exec clang -std=gnu99 -O2 -w $INC "-Dsection(x)=used" src/x10_port.c host/host.c -o build/host_x10 -lpthread
 fi
 NDK="$T/ndk/android-ndk-r10e"; BT="$T/sdk/build-tools/android-9"; PLAT="$T/sdk/platforms/android-2.1_r03-linux/android.jar"
-JAVAC="$(find "$T/jdk" -name javac -path '*bin*' | grep -v /jre/ | head -1)"
-[ -x "$JAVAC" ] || { echo "build.sh: no JDK 8 in $T/jdk"; exit 1; }
-export JAVA_HOME="$(cd "$(dirname "$JAVAC")/.." && pwd)"
+JAVAC="$(find "$T/jdk" -name javac -path '*bin*' 2>/dev/null | grep -v /jre/ | head -1)"
+[ -z "$JAVAC" ] || JAVA_HOME="$(cd "$(dirname "$JAVAC")/.." && pwd)"
+[ -x "$JAVA_HOME/bin/javac" ] || { echo "build.sh: no JDK 8 in $T/jdk, nor in JAVA_HOME"; exit 1; }
+export JAVA_HOME
 export PATH="$JAVA_HOME/bin:$PATH"
-CC="$NDK/toolchains/arm-linux-androideabi-4.9/prebuilt/darwin-x86_64/bin/arm-linux-androideabi-gcc"
+case "$(uname -s)" in Darwin) HOST=darwin-x86_64 ;; *) HOST=linux-x86_64 ;; esac
+CC="$NDK/toolchains/arm-linux-androideabi-4.9/prebuilt/$HOST/bin/arm-linux-androideabi-gcc"
 SYS="--sysroot=$NDK/platforms/android-4/arch-arm"
 # the MSM7227 is an ARM1136: ARMv6, no Thumb-2, no NEON; ARM code, its own schedule
 ARCH="-march=armv6 -mtune=arm1136jf-s -marm -mno-unaligned-access -mfpu=vfp -mfloat-abi=softfp"
 APK=build/sloop-x10.apk; AT=build/armtest
 # EMU=1: for the 2.1 emulator, which is an ARM926 (ARMv5)
 [ -z "$EMU" ] || { ARCH="-march=armv5te -marm -mfpu=vfp -mfloat-abi=softfp"; APK=build/sloop-emu.apk; AT=build/armtest-emu; }
+# ABOUT shows the build's date: the day the sources last changed, so that the same sources give the same app
+DAY="$(LC_ALL=C git log -1 --format=%cd --date=format:'%b %e %Y' -- "$FW/firmware" src hal app patch_seq.py 2>/dev/null)" || DAY=
+[ -n "$DAY" ] || DAY="$(LC_ALL=C date '+%b %e %Y')"
 OPT="${OPT:--O3 -fno-strict-aliasing -fomit-frame-pointer}"
 L=build/apk/lib/armeabi
 if [ "$1" = armtest ]; then                      # host/armtest.c, for a shell on the phone
@@ -46,15 +51,17 @@ fi
 rm -rf build/apk build/classes; mkdir -p $L build/classes
 native() {
     set -e
-    "$CC" "$SYS" $ARCH -std=gnu99 $OPT -w -fPIC -fvisibility=hidden $INC -shared -Wl,-soname,libsloop.so -Wl,--no-undefined \
+    if [ $HOST = linux-x86_64 ]; then            # a Mac's qsort for the compiler: the same code as there (gcc_sort.c)
+        cc -O2 -w -fPIC -shared -fno-builtin gcc_sort.c -o build/gcc_sort.so
+        export LD_PRELOAD="$PWD/build/gcc_sort.so"
+    fi
+    "$CC" "$SYS" $ARCH -std=gnu99 $OPT -w "-D__DATE__=\"$DAY\"" -fPIC -fvisibility=hidden $INC -shared -Wl,-soname,libsloop.so -Wl,--no-undefined \
         src/x10_port.c src/x10_android.c -o $L/libsloop.so -llog -lc -lm
     "$CC" "$SYS" $ARCH -std=gnu99 -Os -w -Isrc src/helper.c -o $L/libsloophelper.so
     "${CC%gcc}strip" --strip-unneeded $L/*.so
 }
 java_part() {
     set -e
-    sips -z 36 36 "$FW/assets/logo/sloop-icon.png" --out app/res/drawable-ldpi/icon.png >/dev/null
-    sips -z 48 48 "$FW/assets/logo/sloop-icon.png" --out app/res/drawable/icon.png >/dev/null
     javac -nowarn -Xlint:-options -source 1.6 -target 1.6 -bootclasspath "$PLAT" -d build/classes app/java/org/sloop/x10/*.java
     "$BT/dx" --dex --output=build/apk/classes.dex build/classes
 }

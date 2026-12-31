@@ -1,0 +1,87 @@
+# Builds the Xperia X10 mini pro app from the sources, with the tools of ports/xperia-x10-mini-pro/README.md, and compares
+# it with the released one: every file in it but the signature (the build signs with a key of its own, made for the run).
+name: Xperia X10 mini pro
+
+on:
+  push:
+    branches: [xperia-x10-mini-pro]
+    paths: [firmware/**, tools/**, assets/**, ports/xperia-x10-mini-pro/**, .github/workflows/xperia-x10-mini-pro.yml]
+  pull_request:
+    paths: [firmware/**, tools/**, assets/**, ports/xperia-x10-mini-pro/**, .github/workflows/xperia-x10-mini-pro.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: ports/xperia-x10-mini-pro
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0                  # the app shows the day its sources last changed: from the history
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: zulu
+          java-version: 8
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.15"
+
+      - name: Tools (cached)
+        id: tools
+        uses: actions/cache@v6
+        with:
+          path: ports/xperia-x10-mini-pro/toolchain
+          key: x10-tools-linux-ndk-r10e-bt-28.0.3-api7-1
+
+      - name: Tools (NDK r10e, build-tools 28.0.3, the Android 2.1 platform)
+        if: steps.tools.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p toolchain/ndk toolchain/sdk/build-tools toolchain/sdk/platforms "$RUNNER_TEMP/zips"
+          cd "$RUNNER_TEMP/zips"
+          for f in android-ndk-r10e-linux-x86_64 build-tools_r28.0.3-linux android-2.1_r03-linux; do
+            curl -fsSL --retry 3 -O "https://dl.google.com/android/repository/$f.zip"
+          done
+          sha1sum -c <<'SUMS'
+          f692681b007071103277f6edc6f91cb5c5494a32  android-ndk-r10e-linux-x86_64.zip
+          ea6f2f7103cd9da9ff0bdf6e37fbbba548fa4165  build-tools_r28.0.3-linux.zip
+          5ce51b023ac19f8738500b1007a1da5de2349a1e  android-2.1_r03-linux.zip
+          SUMS
+          cd "$GITHUB_WORKSPACE/ports/xperia-x10-mini-pro/toolchain"
+          unzip -q "$RUNNER_TEMP/zips/android-ndk-r10e-linux-x86_64.zip" \
+            'android-ndk-r10e/toolchains/arm-linux-androideabi-4.9/*' 'android-ndk-r10e/platforms/android-4/arch-arm/*' -d ndk
+          unzip -q "$RUNNER_TEMP/zips/build-tools_r28.0.3-linux.zip" -d sdk/build-tools
+          unzip -q "$RUNNER_TEMP/zips/android-2.1_r03-linux.zip" 'android-2.1_r03-linux/android.jar' -d sdk/platforms
+
+      - name: Pillow (SLOOP's font, icon and logo generators)
+        run: pip install --quiet Pillow==13.0.0
+
+      - name: Build
+        run: ./build.sh
+
+      - name: Compare with the released app
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --repo "$GITHUB_REPOSITORY" --pattern '*.apk' --dir "$RUNNER_TEMP/release"
+          tag="$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)"
+          if python3 compare_apk.py "$RUNNER_TEMP"/release/*.apk build/sloop-x10.apk | tee "$RUNNER_TEMP/compare.txt"; [ "${PIPESTATUS[0]}" = 0 ]; then
+            echo "### The same app as $tag" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "### Not the same as $tag" >> "$GITHUB_STEP_SUMMARY"
+            echo "::warning::This build differs from $tag: the sources have changed since, or the build is not repeatable"
+          fi
+          { echo '```'; cat "$RUNNER_TEMP/compare.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: sloop-x10-test-build
+          path: ports/xperia-x10-mini-pro/build/sloop-x10.apk
+          if-no-files-found: error

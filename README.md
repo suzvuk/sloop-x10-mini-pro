@@ -78,8 +78,28 @@ On the drum track the top two rows are 16 pads. The complete map is in the
 
 ## Installing
 
-Download the APK from [Releases](https://github.com/suzvuk/sloop-x10-mini-pro/releases/latest) and either open it on the phone, or
-install it over USB with `adb install`. "Unknown sources" has to be enabled in the phone's application settings.
+Download the APK from [Releases](https://github.com/suzvuk/sloop-x10-mini-pro/releases/latest) on a computer. The phone's own
+browser is too old to open GitHub.
+
+On the phone, enable "Unknown sources" in Settings > Applications. Then install the APK in one of two ways.
+
+**Over USB, with [adb](https://developer.android.com/tools/releases/platform-tools):**
+
+1. On the phone, enable "USB debugging" in Settings > Applications > Development.
+2. Connect the phone and run:
+
+   ```
+   adb install -r sloop-xperia-x10-mini-pro-<version>.apk
+   ```
+
+**From the memory card:**
+
+1. Connect the phone as a USB drive and copy the APK to the memory card.
+2. Disconnect it and open the APK on the phone with a file manager. Android 1.6 does not come with one, so it has to be installed
+   first.
+
+**Updating:** install the new version over the old one in the same way. Songs and settings are kept. Leave SLOOP with the phone's
+home button first, which saves the current song. Do not uninstall the old version, as that deletes the songs.
 
 ### Root (highly recommended)
 

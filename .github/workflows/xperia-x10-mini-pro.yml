@@ -9,6 +9,7 @@ on:
   pull_request:
     paths: [firmware/**, tools/**, assets/**, ports/xperia-x10-mini-pro/**, .github/workflows/xperia-x10-mini-pro.yml]
   workflow_dispatch:
+  workflow_call:                          # release.yml
 
 permissions:
   contents: read

@@ -86,6 +86,12 @@ The tools, unpacked into `toolchain/` (or where `X10_TOOLCHAIN` points; on Linux
 | `jdk/` | a JDK 8 (Azul Zulu) |
 | `venv/` | a Python with Pillow, for SLOOP's generators (else `python3`) |
 
+## Releasing
+
+Raise `versionCode` and `versionName` in `app/AndroidManifest.xml` and push. Then, on GitHub: Actions, "Release", "Run
+workflow". It builds the app, signs it with the release key and publishes it, with the commits since the last release as its
+changes. "Only try it" does everything but publish. The text of the release page is `RELEASE.md`.
+
 ## Credits
 
 [SLOOP](https://github.com/isod89/sloop-fm1) by isod89, based on [Felucca](https://github.com/hugelton/Felucca) by Leo
